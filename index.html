@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIDC Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --card: #181818;
+    --accent: #e8ff47;
+    --accent2: #ff5c3a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --border: #222;
+    --radius: 4px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.25s ease, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 68px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+
+  nav { display: flex; gap: 32px; }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    transition: color 0.2s;
+    position: relative;
+  }
+  nav a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.25s;
+  }
+  nav a:hover { color: var(--text); }
+  nav a:hover::after { width: 100%; }
+
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    cursor: none;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .icon-btn:hover { border-color: var(--accent); background: rgba(232,255,71,0.07); }
+
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--accent); color: #000;
+    font-size: 10px; font-weight: 700;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 68px;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px 80px 80px;
+    position: relative;
+  }
+
+  .hero-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+    margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 7vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+    opacity: 0; animation: fadeUp 0.6s 0.35s forwards;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero-desc {
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 48px;
+    font-size: 15px; font-weight: 300;
+    opacity: 0; animation: fadeUp 0.6s 0.5s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.6s 0.65s forwards;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    font-size: 13px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-radius: var(--radius);
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    border: 2px solid var(--accent);
+  }
+  .btn-primary:hover { background: transparent; color: var(--accent); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 2px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--text); }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 64px;
+    opacity: 0; animation: fadeUp 0.6s 0.8s forwards;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem; color: var(--text);
+  }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .hero-visual {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .hero-blob {
+    position: absolute;
+    width: 500px; height: 500px;
+    background: radial-gradient(ellipse at center, rgba(232,255,71,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .hero-product-showcase {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2px; width: 100%; height: 100%;
+  }
+
+  .showcase-cell {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    min-height: 200px;
+    transition: background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .showcase-cell::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--accent);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    z-index: 0;
+  }
+  .showcase-cell:hover::before { transform: translateY(0); }
+  .showcase-cell span { position: relative; z-index: 1; }
+  .showcase-cell .cell-label {
+    position: absolute; bottom: 14px; left: 14px;
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); z-index: 1;
+    transition: color 0.3s;
+  }
+  .showcase-cell:hover .cell-label { color: #000; }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--accent);
+    padding: 14px 0;
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: #000;
+    padding: 0 48px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .marquee-item::after {
+    content: '★';
+    color: #000;
+    font-size: 0.8rem;
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 100px 80px; }
+  .section-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 56px;
+  }
+  .section-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  /* ── CATEGORIES ── */
+  .categories { background: var(--surface); }
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .cat-card {
+    background: var(--card);
+    padding: 48px 32px;
+    text-decoration: none;
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    border: 1px solid var(--border);
+    cursor: none;
+  }
+  .cat-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 3px;
+    background: var(--accent);
+    transition: width 0.4s;
+  }
+  .cat-card:hover::after { width: 100%; }
+  .cat-card:hover { background: #1e1e1e; transform: translateY(-4px); }
+  .cat-icon { font-size: 2.8rem; margin-bottom: 20px; display: block; }
+  .cat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 1px;
+    display: block; margin-bottom: 6px;
+  }
+  .cat-count { font-size: 12px; color: var(--muted); }
+
+  /* ── PRODUCTS ── */
+  .products { background: var(--bg); }
+  .filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .filter-btn {
+    padding: 8px 20px;
+    font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    cursor: none;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent); color: #000; border-color: var(--accent);
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: none;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .product-card:hover { border-color: var(--accent); }
+
+  .product-img {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .product-badge {
+    position: absolute; top: 12px; left: 12px;
+    padding: 4px 10px;
+    font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-weight: 700; border-radius: 2px;
+  }
+  .badge-new { background: var(--accent); color: #000; }
+  .badge-sale { background: var(--accent2); color: #fff; }
+  .badge-hot { background: #ff9500; color: #000; }
+
+  .product-quick {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: #000;
+    text-align: center;
+    padding: 14px;
+    font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(.22,1,.36,1);
+    cursor: none;
+  }
+  .product-card:hover .product-quick { transform: translateY(0); }
+
+  .product-info { padding: 20px; }
+  .product-category {
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .product-name {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .product-price-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+  }
+  .product-price-old {
+    font-size: 12px; color: var(--muted);
+    text-decoration: line-through; margin-left: 6px;
+  }
+  .add-btn {
+    width: 34px; height: 34px;
+    background: var(--accent); color: #000;
+    border: none; border-radius: 50%;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none;
+    transition: transform 0.2s, background 0.2s;
+    font-weight: 700;
+  }
+  .add-btn:hover { transform: scale(1.15); }
+
+  .product-stars { font-size: 11px; color: #f5a623; margin-bottom: 4px; }
+
+  /* ── PROMO BANNER ── */
+  .promo-section {
+    background: var(--surface);
+    padding: 0;
+  }
+  .promo-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 400px; }
+  .promo-left {
+    background: var(--accent);
+    padding: 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .promo-left::before {
+    content: 'SALE';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16rem; color: rgba(0,0,0,0.06);
+    position: absolute; right: -30px; top: -20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .promo-tag {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(0,0,0,0.5); font-weight: 700; margin-bottom: 16px;
+  }
+  .promo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; line-height: 1; letter-spacing: 1px;
+    color: #000; margin-bottom: 20px;
+  }
+  .promo-desc { color: rgba(0,0,0,0.6); margin-bottom: 36px; font-size: 15px; }
+  .btn-dark {
+    background: #000; color: var(--accent);
+    border: 2px solid #000;
+    padding: 14px 32px;
+    font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;
+    border-radius: var(--radius); cursor: none;
+    transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-dark:hover { background: transparent; color: #000; }
+
+  .promo-right {
+    background: #0a0a0a;
+    padding: 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .promo-right::before {
+    content: '30%';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13rem; color: rgba(232,255,71,0.06);
+    position: absolute; right: -10px; bottom: -30px;
+    line-height: 1; pointer-events: none;
+  }
+  .promo-right .promo-tag { color: var(--accent); }
+  .promo-right .promo-title { color: var(--text); }
+  .promo-right .promo-desc { color: var(--muted); }
+
+  /* ── FEATURES ── */
+  .features { background: var(--bg); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 32px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .feature-icon { font-size: 2.5rem; margin-bottom: 20px; }
+  .feature-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem; letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials { background: var(--surface); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+  .testi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px;
+    transition: border-color 0.2s;
+  }
+  .testi-card:hover { border-color: var(--accent); }
+  .testi-stars { font-size: 16px; color: #f5a623; margin-bottom: 20px; }
+  .testi-text { color: var(--muted); margin-bottom: 28px; font-size: 14px; line-height: 1.8; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+  }
+  .testi-name { font-weight: 600; font-size: 14px; }
+  .testi-role { font-size: 12px; color: var(--muted); }
+
+  /* ── NEWSLETTER ── */
+  .newsletter {
+    background: var(--accent);
+    text-align: center;
+    padding: 100px 80px;
+  }
+  .newsletter .section-tag { color: rgba(0,0,0,0.5); }
+  .newsletter .section-title { color: #000; margin-bottom: 16px; }
+  .newsletter-desc { color: rgba(0,0,0,0.6); margin-bottom: 48px; }
+  .newsletter-form { display: flex; max-width: 480px; margin: 0 auto; gap: 0; }
+  .newsletter-input {
+    flex: 1;
+    padding: 16px 24px;
+    background: #000;
+    border: 2px solid #000;
+    color: var(--text);
+    font-size: 14px;
+    border-radius: var(--radius) 0 0 var(--radius);
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .newsletter-input::placeholder { color: var(--muted); }
+  .newsletter-input:focus { border-color: var(--accent); }
+  .newsletter-submit {
+    padding: 16px 32px;
+    background: #000; color: var(--accent);
+    border: 2px solid #000;
+    font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    cursor: none;
+    transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .newsletter-submit:hover { background: #111; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #050505;
+    border-top: 1px solid var(--border);
+    padding: 80px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+  .footer-brand .logo { font-size: 2.2rem; display: block; margin-bottom: 16px; }
+  .footer-brand p { font-size: 13px; color: var(--muted); max-width: 260px; line-height: 1.8; }
+  .footer-social { display: flex; gap: 10px; margin-top: 24px; }
+  .social-btn {
+    width: 38px; height: 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 15px;
+    text-decoration: none;
+    transition: all 0.2s; cursor: none;
+  }
+  .social-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .footer-col h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 2px;
+    margin-bottom: 24px; color: var(--text);
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul a {
+    color: var(--muted); text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s; cursor: none;
+  }
+  .footer-col ul a:hover { color: var(--accent); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-bottom p { font-size: 12px; color: var(--muted); }
+  .payment-icons { display: flex; gap: 8px; font-size: 20px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px;
+    background: var(--accent); color: #000;
+    padding: 14px 24px;
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    z-index: 9999;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.4s cubic-bezier(.22,1,.36,1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── CART DRAWER ── */
+  .cart-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+  .cart-drawer {
+    position: fixed; top: 0; right: 0;
+    width: 420px; height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    display: flex; flex-direction: column;
+  }
+  .cart-drawer.open { transform: translateX(0); }
+  .cart-header {
+    padding: 28px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-header h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; letter-spacing: 2px;
+  }
+  .close-btn {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text); width: 36px; height: 36px;
+    border-radius: var(--radius); cursor: none;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s;
+  }
+  .close-btn:hover { border-color: var(--accent); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 24px 32px; }
+  .cart-item {
+    display: flex; gap: 16px; align-items: center;
+    padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .cart-item-img {
+    width: 60px; height: 60px;
+    background: var(--card); border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; flex-shrink: 0;
+  }
+  .cart-item-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .cart-item-price { font-size: 13px; color: var(--accent); font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; }
+  .cart-item-remove {
+    margin-left: auto; background: transparent; border: none;
+    color: var(--muted); cursor: none; font-size: 1.1rem;
+    transition: color 0.2s; padding: 4px;
+  }
+  .cart-item-remove:hover { color: var(--accent2); }
+  .cart-footer {
+    padding: 24px 32px;
+    border-top: 1px solid var(--border);
+  }
+  .cart-total {
+    display: flex; justify-content: space-between;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+  .cart-total span:last-child { color: var(--accent); }
+  .empty-cart { text-align: center; padding: 60px 0; color: var(--muted); }
+  .empty-cart .empty-icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 0.9; }
+  }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s, transform 0.7s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SEARCH MODAL ── */
+  .search-modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 300; display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 120px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .search-modal.open { opacity: 1; pointer-events: all; }
+  .search-box { width: 600px; position: relative; }
+  .search-input {
+    width: 100%;
+    padding: 20px 60px 20px 24px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 1.2rem;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-close {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: none; color: var(--muted);
+    font-size: 1.5rem; cursor: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Added to cart</div>
+
+<!-- Cart Overlay -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<!-- Cart Drawer -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>Your Cart</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="empty-cart">
+      <span class="empty-icon">🛍️</span>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">₹0</span>
+    </div>
+    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;display:block;">Checkout Now</a>
+  </div>
+</div>
+
+<!-- Search Modal -->
+<div class="search-modal" id="searchModal">
+  <div class="search-box">
+    <input type="text" class="search-input" placeholder="Search products…" id="searchInput">
+    <button class="search-close" onclick="toggleSearch()">✕</button>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header>
+  <a href="#" class="logo">MIDC<span>.</span>Store</a>
+  <nav>
+    <a href="#categories">Categories</a>
+    <a href="#products">Products</a>
+    <a href="#deals">Deals</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="toggleSearch()" title="Search">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+    <button class="icon-btn" title="Wishlist">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+    <button class="icon-btn" onclick="toggleCart()" title="Cart">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-tag">🏭 MIDC Industrial Zone • Maharashtra</p>
+    <h1>GEAR UP<em>FOR WORK.</em></h1>
+    <p class="hero-desc">Premium industrial tools, safety gear, and workspace essentials — engineered for professionals who demand performance.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn btn-primary">Shop Now →</a>
+      <a href="#categories" class="btn btn-ghost">Browse Categories</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">4,800+</div>
+        <div class="stat-label">Products</div>
+      </div>
+      <div>
+        <div class="stat-num">12K+</div>
+        <div class="stat-label">Customers</div>
+      </div>
+      <div>
+        <div class="stat-num">99%</div>
+        <div class="stat-label">Satisfaction</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-blob"></div>
+      <div class="hero-product-showcase">
+        <div class="showcase-cell">
+          <span>🔧</span>
+          <span class="cell-label">Tools</span>
+        </div>
+        <div class="showcase-cell">
+          <span>⛑️</span>
+          <span class="cell-label">Safety</span>
+        </div>
+        <div class="showcase-cell">
+          <span>⚡</span>
+          <span class="cell-label">Electrical</span>
+        </div>
+        <div class="showcase-cell">
+          <span>🏗️</span>
+          <span class="cell-label">Heavy Duty</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Free Shipping Over ₹999</div>
+    <div class="marquee-item">ISO Certified Products</div>
+    <div class="marquee-item">24/7 Support</div>
+    <div class="marquee-item">30-Day Returns</div>
+    <div class="marquee-item">Bulk Order Discounts</div>
+    <div class="marquee-item">GST Invoice Available</div>
+    <div class="marquee-item">Fast Delivery MIDC Zone</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item">Free Shipping Over ₹999</div>
+    <div class="marquee-item">ISO Certified Products</div>
+    <div class="marquee-item">24/7 Support</div>
+    <div class="marquee-item">30-Day Returns</div>
+    <div class="marquee-item">Bulk Order Discounts</div>
+    <div class="marquee-item">GST Invoice Available</div>
+    <div class="marquee-item">Fast Delivery MIDC Zone</div>
+  </div>
+</div>
+
+<!-- ── CATEGORIES ── -->
+<section class="categories reveal" id="categories">
+  <div class="section-header">
+    <div>
+      <p class="section-tag">Browse</p>
+      <h2 class="section-title">Shop By Category</h2>
+    </div>
+    <a href="#" class="btn btn-ghost" style="font-size:12px;">View All →</a>
+  </div>
+  <div class="cat-grid">
+    <a href="#" class="cat-card">
+      <span class="cat-icon">🔧</span>
+      <span class="cat-name">Hand Tools</span>
+      <span class="cat-count">320+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">⚡</span>
+      <span class="cat-name">Power Tools</span>
+      <span class="cat-count">210+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">⛑️</span>
+      <span class="cat-name">Safety Gear</span>
+      <span class="cat-count">180+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">🔩</span>
+      <span class="cat-name">Fasteners</span>
+      <span class="cat-count">450+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">🧰</span>
+      <span class="cat-name">Tool Storage</span>
+      <span class="cat-count">90+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">💡</span>
+      <span class="cat-name">Electrical</span>
+      <span class="cat-count">270+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">🏗️</span>
+      <span class="cat-name">Lifting Gear</span>
+      <span class="cat-count">130+ Items</span>
+    </a>
+    <a href="#" class="cat-card">
+      <span class="cat-icon">🌡️</span>
+      <span class="cat-name">Measurement</span>
+      <span class="cat-count">160+ Items</span>
+    </a>
+  </div>
+</section>
+
+<!-- ── PRODUCTS ── -->
+<section class="products reveal" id="products">
+  <div class="section-header">
+    <div>
+      <p class="section-tag">Featured</p>
+      <h2 class="section-title">Best Sellers</h2>
+    </div>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts(this,'all')">All</button>
+    <button class="filter-btn" onclick="filterProducts(this,'tools')">Tools</button>
+    <button class="filter-btn" onclick="filterProducts(this,'safety')">Safety</button>
+    <button class="filter-btn" onclick="filterProducts(this,'electrical')">Electrical</button>
+    <button class="filter-btn" onclick="filterProducts(this,'fasteners')">Fasteners</button>
+  </div>
+  <div class="product-grid" id="productGrid">
+    <!-- Products rendered by JS -->
+  </div>
+</section>
+
+<!-- ── PROMO BANNER ── -->
+<section class="promo-section reveal" id="deals">
+  <div class="promo-grid">
+    <div class="promo-left">
+      <p class="promo-tag">Limited Offer</p>
+      <h2 class="promo-title">New Season Safety Gear Collection</h2>
+      <p class="promo-desc">Upgrade your protection with our latest EN-certified helmets, gloves, and high-vis vests. Bulk pricing available.</p>
+      <a href="#" class="btn-dark">Shop Safety Gear</a>
+    </div>
+    <div class="promo-right">
+      <p class="promo-tag">Bulk Discount</p>
+      <h2 class="promo-title" style="color:var(--text)">Save Up to 30% on Power Tools</h2>
+      <p class="promo-desc" style="color:var(--muted)">Order 5 or more units of any power tool and unlock automatic discounts. GST invoice included for all orders.</p>
+      <a href="#products" class="btn btn-primary">Grab the Deal</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features reveal">
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🚚</div>
+      <h3 class="feature-title">Fast Delivery</h3>
+      <p class="feature-desc">Same-day delivery across MIDC zones. Nationwide shipping within 3–5 business days.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3 class="feature-title">Quality Assured</h3>
+      <p class="feature-desc">Every product is ISO certified and tested. We stand behind every item we sell.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <h3 class="feature-title">Best Prices</h3>
+      <p class="feature-desc">Trade prices for everyone. Price match guarantee on all bulk industrial orders.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔄</div>
+      <h3 class="feature-title">Easy Returns</h3>
+      <p class="feature-desc">30-day hassle-free returns. No questions asked on defective or wrong items.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="testimonials reveal" id="about">
+  <div class="section-header">
+    <div>
+      <p class="section-tag">Reviews</p>
+      <h2 class="section-title">What Clients Say</h2>
+    </div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"MIDC Store has been our go-to supplier for the past 3 years. Quality never disappoints and delivery is always on time."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👷</div>
+        <div>
+          <div class="testi-name">Rajesh Patil</div>
+          <div class="testi-role">Plant Manager, AutoComp Industries</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Bulk pricing is unbeatable. We order safety gear every quarter and always get the best rates with proper GST documentation."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👩‍🔧</div>
+        <div>
+          <div class="testi-name">Priya Sharma</div>
+          <div class="testi-role">Procurement Head, TechFab Pune</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★☆</div>
+      <p class="testi-text">"Great selection of power tools. The Bosch drill set we ordered arrived the same day — same-day delivery is a lifesaver!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">👨‍🏭</div>
+        <div>
+          <div class="testi-name">Suresh Nair</div>
+          <div class="testi-role">Site Engineer, BuildRight Constructions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── NEWSLETTER ── -->
+<section class="newsletter reveal">
+  <p class="section-tag">Stay Updated</p>
+  <h2 class="section-title">Get Exclusive Deals & Offers</h2>
+  <p class="newsletter-desc">Join 12,000+ professionals. First-access to new arrivals, bulk deal alerts, and industry news.</p>
+  <div class="newsletter-form">
+    <input type="email" class="newsletter-input" placeholder="your@email.com">
+    <button class="newsletter-submit">Subscribe</button>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">MIDC<span>.</span>Store</a>
+      <p>Your trusted industrial supply partner in Maharashtra. Serving factories, contractors, and engineers since 2015.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">▶</a>
+        <a href="#" class="social-btn">📷</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Hand Tools</a></li>
+        <li><a href="#">Power Tools</a></li>
+        <li><a href="#">Safety Gear</a></li>
+        <li><a href="#">Fasteners</a></li>
+        <li><a href="#">Electrical</a></li>
+        <li><a href="#">New Arrivals</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Partners</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Bulk Orders</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">GST Invoices</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 MIDC Store. All rights reserved. | GSTIN: 27AABCU9603R1ZM</p>
+    <div class="payment-icons">
+      <span title="Visa">💳</span>
+      <span title="UPI">📱</span>
+      <span title="NetBanking">🏦</span>
+      <span title="COD">💵</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animRing);
+  })();
+
+  document.querySelectorAll('a, button, .product-card, .cat-card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.style.transform += ' scale(1.6)');
+    el.addEventListener('mouseleave', () => {});
+  });
+
+  // ── Products data
+  const products = [
+    { id:1, name:'Stanley 12-Piece Combination Wrench Set', category:'tools', price:1299, oldPrice:1799, badge:'hot', icon:'🔧', stars:5, rating:'(142)' },
+    { id:2, name:'Bosch GSB 550W Professional Drill Machine', category:'tools', price:3499, oldPrice:4200, badge:'sale', icon:'🔨', stars:5, rating:'(98)' },
+    { id:3, name:'3M Full-Brim Hard Hat Class E', category:'safety', price:849, badge:'new', icon:'⛑️', stars:5, rating:'(76)' },
+    { id:4, name:'Heavy Duty Cable Tie 100pc Assorted', category:'electrical', price:349, badge:'', icon:'🔌', stars:4, rating:'(213)' },
+    { id:5, name:'M10 Hex Bolt & Nut Set (50 pcs)', category:'fasteners', price:299, badge:'new', icon:'🔩', stars:4, rating:'(88)' },
+    { id:6, name:'Karam Safety Harness Full Body', category:'safety', price:2199, oldPrice:2799, badge:'sale', icon:'🦺', stars:5, rating:'(54)' },
+    { id:7, name:'Digital Vernier Caliper 150mm', category:'tools', price:799, badge:'', icon:'📏', stars:5, rating:'(167)' },
+    { id:8, name:'3-Phase MCB Switch 32A Schneider', category:'electrical', price:1149, badge:'hot', icon:'⚡', stars:4, rating:'(39)' },
+  ];
+
+  let cartItems = [];
+  let filter = 'all';
+
+  function renderProducts() {
+    const grid = document.getElementById('productGrid');
+    const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-img">
+          ${p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge.toUpperCase()}</span>` : ''}
+          ${p.icon}
+          <div class="product-quick" onclick="addToCart(${p.id})">+ Add to Cart</div>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${p.category}</div>
+          <div class="product-stars">${'★'.repeat(p.stars)}${'☆'.repeat(5-p.stars)} <span style="color:var(--muted);font-size:11px;">${p.rating}</span></div>
+          <div class="product-name">${p.name}</div>
+          <div class="product-price-row">
+            <div>
+              <span class="product-price">₹${p.price.toLocaleString()}</span>
+              ${p.oldPrice ? `<span class="product-price-old">₹${p.oldPrice.toLocaleString()}</span>` : ''}
+            </div>
+            <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterProducts(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = cat;
+    renderProducts();
+  }
+
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    const existing = cartItems.find(i => i.id === id);
+    if (existing) { existing.qty++; }
+    else { cartItems.push({ ...product, qty: 1 }); }
+    updateCart();
+    showToast(`✓ ${product.name.split(' ').slice(0,3).join(' ')} added`);
+  }
+
+  function removeFromCart(id) {
+    cartItems = cartItems.filter(i => i.id !== id);
+    updateCart();
+  }
+
+  function updateCart() {
+    const count = cartItems.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+    const total = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+    document.getElementById('cartTotal').textContent = '₹' + total.toLocaleString();
+    const container = document.getElementById('cartItems');
+    if (!cartItems.length) {
+      container.innerHTML = '<div class="empty-cart"><span class="empty-icon">🛍️</span><p>Your cart is empty</p></div>';
+    } else {
+      container.innerHTML = cartItems.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-img">${item.icon}</div>
+          <div style="flex:1;">
+            <div class="cart-item-name">${item.name.split(' ').slice(0,4).join(' ')}…</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="cart-item-price">₹${item.price.toLocaleString()}</span>
+              <span style="color:var(--muted);font-size:12px;">× ${item.qty}</span>
+            </div>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${item.id})">✕</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function toggleCart() {
+    document.getElementById('cartDrawer').classList.toggle('open');
+    document.getElementById('cartOverlay').classList.toggle('open');
+  }
+
+  function toggleSearch() {
+    const modal = document.getElementById('searchModal');
+    modal.classList.toggle('open');
+    if (modal.classList.contains('open')) {
+      setTimeout(() => document.getElementById('searchInput').focus(), 100);
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('searchModal').classList.remove('open');
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('cartOverlay').classList.remove('open');
+    }
+  });
+
+  let toastTimeout;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // ── Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => obs.observe(el));
+
+  // Init
+  renderProducts();
+</script>
+</body>
+</html>
